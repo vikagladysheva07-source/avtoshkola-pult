@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0b10">
 <title>Пульт инструктора</title>
-<meta name="claude:search" content="Пульт инструктора автошколы: крупные кнопки на телефоне озвучивают команды ученику в Bluetooth-наушник. Вкладки движения, внимания и экзаменационных манёвров, тихий подсчёт штрафных баллов и итог занятия. Тёмный мобильный интерфейс с большой кнопкой СТОП.">
+<meta name="claude:search" content="Пульт инструктора автошколы: крупные кнопки на телефоне озвучивают команды ученику в Bluetooth-наушник. Все главные команды на одном экране: стрелки, пешеход, зеркала, перестроения, вкладки экзаменационных манёвров, тихий подсчёт штрафных баллов и итог занятия. Тёмный мобильный интерфейс с большой кнопкой СТОП.">
 <style>
   :root{
     --bg:#0b0b10; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.10);
@@ -78,6 +78,27 @@
   .start ol{color:var(--muted);font-size:15px;line-height:1.6;padding-left:20px;margin:0}
   .start button{margin-top:10px;height:58px;border-radius:18px;border:1px solid rgba(155,123,255,.7);
     background:rgba(155,123,255,.18);color:#fff;font-size:18px;font-weight:600;font-family:inherit}
+  /* главный экран: всё на одном экране */
+  body.padmode{height:100dvh;min-height:0}
+  body.padmode main{overflow:hidden;padding-bottom:0;display:flex;flex-direction:column;min-height:0}
+  body.padmode .stopbar{position:static;background:none;padding-top:8px}
+  body.padmode .stop{height:72px}
+  .pad{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+  .pad .r{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+  .pad .r.arrows{flex:1.6}
+  .pad .cmd{min-height:0;padding:6px;align-items:center;justify-content:center;text-align:center;border-radius:16px;
+    -webkit-touch-callout:none}
+  .pad .cmd b{font-size:16px;line-height:1.15}
+  .pad .arrows .cmd b{font-size:19px}
+  .pad .cmd small{margin-top:2px;font-size:11px}
+  .pad .cmd svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2.2;
+    stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px;flex:none}
+  .pad .arrows .cmd svg{width:46px;height:46px;margin-bottom:6px}
+  .pad .r.attn .cmd{border-color:rgba(255,196,92,.32)}
+  .pad .r.attn .cmd b{font-size:15px}
+  .pad .cmd .n{top:6px;right:9px}
+  @media (max-width:420px){ nav{gap:4px;padding-left:12px;padding-right:12px} nav button{padding:8px 8px;font-size:13px} }
+  @media (max-height:700px){ .pad .cmd b{font-size:14px} .pad .arrows .cmd svg{width:36px;height:36px} .pad .cmd svg{width:22px;height:22px} .pad .cmd small{display:none} body.padmode .stop{height:62px} }
   @media (min-width:700px){ .grid{grid-template-columns:repeat(3,1fr)} main,header,nav{max-width:900px;margin-left:auto;margin-right:auto;width:100%} }
 </style>
 </head>
@@ -122,43 +143,15 @@
 <script>
 /* ---------- команды ---------- */
 const TABS = [
-  { id:'drive', title:'Движение', hint:'Нажатие сразу озвучивает команду в наушнике',
-    groups:[
-      { items:[
-        ['left','Налево','Налево',1],
-        ['right','Направо','Направо',1],
-        ['straight','Прямо','Прямо',1],
-        ['uturn','Разворот','Разворот',1],
-      ]},
-      { title:'Заранее, как на экзамене', items:[
-        ['xleft','На перекрёстке налево','На следующем перекрёстке налево'],
-        ['xright','На перекрёстке направо','На следующем перекрёстке направо'],
-        ['laneR','Перестройся вправо','Перестройся в правый ряд'],
-        ['laneL','Перестройся влево','Перестройся в левый ряд'],
-      ]},
-      { title:'Скорость и остановка', items:[
-        ['go','Начинаем движение','Начинаем движение'],
-        ['slow','Сбавь скорость','Сбавь скорость'],
-        ['fwd','Чуть вперёд','Чуть вперёд'],
-        ['back','Назад, медленно','Назад, медленно'],
-        ['curb','Остановка у тротуара','Остановись у тротуара справа'],
-        ['good','Хорошо','Хорошо'],
-      ]},
-    ]},
+  { id:'main', title:'Пульт' },
   { id:'attn', title:'Внимание', hint:'Подсказки по ошибкам, за которые снимают баллы на экзамене',
     groups:[
       { items:[
-        ['ped','Пешеход','Внимание, пешеход',1],
-        ['yield','Уступи дорогу','Уступи дорогу',1],
-        ['mirrors','Зеркала','Проверь зеркала'],
-        ['blinker','Поворотник','Поворотник'],
         ['blinkerOff','Выключи поворотник','Выключи поворотник'],
-        ['sign','Знак','Смотри на знак'],
         ['light','Светофор','Смотри на светофор'],
         ['stopline','Стоп-линия','Стоп-линия'],
         ['lane','Правее','Правее, займи свою полосу'],
         ['dist','Дистанция','Увеличь дистанцию'],
-        ['speed','Скорость','Следи за скоростью'],
         ['belt','Ремень','Пристегни ремень'],
       ]},
     ]},
@@ -219,7 +212,28 @@ const TABS = [
   { id:'log', title:'Итог' },
 ];
 
+const PAD = [
+  {cls:'attn', items:[['ped','Пешеход','Внимание, пешеход'],['yield','Уступи','Уступи дорогу'],['mirrors','Зеркала','Проверь зеркала']]},
+  {cls:'attn', items:[['blinker','Поворотник','Поворотник'],['sign','Знак','Смотри на знак'],['speed','Скорость','Следи за скоростью']]},
+  {cls:'arrows', items:[['left','Налево','Налево','L','xleft'],['straight','Прямо','Прямо','U'],['right','Направо','Направо','R','xright']]},
+  {items:[['laneL','В левый ряд','Перестройся в левый ряд','LL'],['uturn','Разворот','Разворот','UT'],['laneR','В правый ряд','Перестройся в правый ряд','LR']]},
+  {items:[['fwd','Чуть вперёд','Чуть вперёд','F'],['slow','Тише','Сбавь скорость','S'],['back','Назад','Назад, медленно','B']]},
+  {items:[['go','Поехали','Начинаем движение'],['curb','К тротуару','Остановись у тротуара справа'],['good','Хорошо','Хорошо']]},
+];
+const ICONS = {
+  L:'<path d="M19 12H5M11 6l-6 6 6 6"/>', R:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  U:'<path d="M12 19V5M6 11l6-6 6 6"/>', B:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+  F:'<path d="M12 17V9M8 12l4-4 4 4"/>', S:'<path d="M6 9l6 6 6-6"/>',
+  UT:'<path d="M7 20V10a5 5 0 0 1 10 0v7M13.5 14l3.5 3.5 3.5-3.5"/>',
+  LL:'<path d="M16 20v-6a4 4 0 0 0-4-4H6M9 7l-3 3 3 3"/>',
+  LR:'<path d="M8 20v-6a4 4 0 0 1 4-4h6M15 7l3 3-3 3"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+
 const ALL = {};
+PAD.forEach(r => r.items.forEach(([id,label,say]) => { ALL[id] = {id,label,say}; }));
+ALL.xleft = {id:'xleft',label:'На перекрёстке налево',say:'На следующем перекрёстке налево'};
+ALL.xright = {id:'xright',label:'На перекрёстке направо',say:'На следующем перекрёстке направо'};
 TABS.forEach(t => (t.groups||[]).forEach(g => g.items.forEach(([id,label,say,big,pts]) => {
   ALL[id] = {id,label,say,big,pts,silent:!!t.silent};
 })));
@@ -229,8 +243,9 @@ ALL.stop = {id:'stop',label:'Стоп',say:'Стоп!'};
 const KEY = 'pult-v1';
 let saved = null; try{ saved = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
 let S = saved || {
-  rate:1.15, vol:1, beep:true, voice:'', log:[], started:null, tab:'drive'
+  rate:1.15, vol:1, beep:true, voice:'', log:[], started:null, tab:'main'
 };
+if(!TABS.some(t => t.id === S.tab)) S.tab = 'main';
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
 
 /* ---------- звук ---------- */
@@ -298,9 +313,20 @@ function cmdBtn([id,label,say,big,pts]){
     ${pts ? `<span class="pts">${pts} ${pts>4?'баллов':pts>1?'балла':'балл'}</span>` : (say && say!==label ? `<small>${say}</small>` : '<small>&nbsp;</small>')}
   </button>`;
 }
+function padBtn([id,label,say,ic,alt]){
+  const n = count(id);
+  return `<button class="cmd" data-id="${id}"${alt ? ` data-alt="${alt}"` : ''}>
+    <span class="n">${n||''}</span>${ic ? icon(ic) : ''}<b>${label}</b>${alt ? '<small>долгое нажатие — заранее</small>' : ''}
+  </button>`;
+}
 function render(){
   renderTabs();
   const t = TABS.find(x => x.id === S.tab);
+  document.body.classList.toggle('padmode', t.id === 'main');
+  if(t.id === 'main'){
+    $main.innerHTML = `<div class="pad">${PAD.map(r => `<div class="r ${r.cls||''}">${r.items.map(padBtn).join('')}</div>`).join('')}</div>`;
+    return;
+  }
   if(t.id === 'log') return renderLog();
   let h = `<p class="hint">${t.hint}</p>`;
   if(t.id === 'err'){
@@ -357,7 +383,7 @@ document.addEventListener('click', e => {
   const tb = e.target.closest('[data-tab]');
   if(tb){ S.tab = tb.dataset.tab; save(); render(); $main.scrollTop = 0; return; }
   const cb = e.target.closest('.cmd');
-  if(cb){ fire(cb.dataset.id, cb); return; }
+  if(cb){ if(cb.dataset.long){ delete cb.dataset.long; return; } fire(cb.dataset.id, cb); return; }
   if(e.target.id === 'copy'){ const b = e.target; try{ navigator.clipboard.writeText(summaryText()).then(() => b.textContent = 'Скопировано', () => b.textContent = 'Не удалось скопировать'); }catch(err){ b.textContent = 'Не удалось скопировать'; } }
   if(e.target.id === 'undo'){ S.log.pop(); save(); render(); }
   if(e.target.id === 'reset'){
@@ -365,6 +391,15 @@ document.addEventListener('click', e => {
     else { e.target.dataset.sure = 1; e.target.textContent = 'Нажмите ещё раз — итог сотрётся'; }
   }
 });
+// долгое нажатие стрелки = команда заранее («На следующем перекрёстке…»)
+let lpT = null;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.cmd[data-alt]'); if(!b) return;
+  clearTimeout(lpT);
+  lpT = setTimeout(() => { b.dataset.long = '1'; fire(b.dataset.alt, b); }, 450);
+});
+['pointerup','pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lpT)));
+document.addEventListener('contextmenu', e => { if(e.target.closest('.cmd')) e.preventDefault(); });
 const stopBtn = document.getElementById('stop');
 stopBtn.addEventListener('click', () => { fire('stop'); stopBtn.classList.add('flash'); setTimeout(() => stopBtn.classList.remove('flash'), 200); });
 
