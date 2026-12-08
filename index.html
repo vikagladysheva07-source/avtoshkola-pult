@@ -1,0 +1,407 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b10">
+<title>Пульт инструктора</title>
+<meta name="claude:search" content="Пульт инструктора автошколы: крупные кнопки на телефоне озвучивают команды ученику в Bluetooth-наушник. Вкладки движения, внимания и экзаменационных манёвров, тихий подсчёт штрафных баллов и итог занятия. Тёмный мобильный интерфейс с большой кнопкой СТОП.">
+<style>
+  :root{
+    --bg:#0b0b10; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.10);
+    --line:rgba(255,255,255,.12); --text:#f4f4f7; --muted:rgba(244,244,247,.55);
+    --violet:#9b7bff; --red:#ff5a5f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Manrope","Inter",system-ui,sans-serif;
+    -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;min-height:100dvh;
+    padding:env(safe-area-inset-top) 0 0 0}
+  header{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
+  header h1{font-size:17px;font-weight:600;margin:0;flex:1;letter-spacing:.1px}
+  .timer{font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
+  .icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;height:38px;padding:0 12px;font-size:14px;font-family:inherit}
+  nav{display:flex;gap:6px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:1 0 auto;background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:9px 11px;font-size:14px;font-family:inherit}
+  nav button.on{background:var(--card2);color:var(--text);border-color:rgba(255,255,255,.28)}
+  main{flex:1;overflow-y:auto;padding:0 16px 140px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.45;margin:2px 2px 12px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .cmd{position:relative;background:var(--card);border:1px solid var(--line);color:var(--text);
+    border-radius:18px;min-height:92px;padding:14px;text-align:left;font-family:inherit;
+    display:flex;flex-direction:column;justify-content:space-between;
+    transition:transform .08s ease, background .15s ease}
+  .cmd b{font-size:19px;font-weight:600;line-height:1.2}
+  .cmd small{color:var(--muted);font-size:12px;line-height:1.3;margin-top:6px}
+  .cmd.big{min-height:118px}
+  .cmd.big b{font-size:24px}
+  .cmd .n{position:absolute;top:10px;right:12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .cmd:active,.cmd.flash{transform:scale(.97);background:rgba(155,123,255,.22);border-color:rgba(155,123,255,.6)}
+  .pts{display:inline-block;font-size:12px;color:var(--muted);margin-top:6px}
+  .group-title{font-size:13px;color:var(--muted);margin:18px 2px 8px}
+  .group-title:first-child{margin-top:0}
+  .score{display:flex;align-items:baseline;gap:8px;padding:14px;border-radius:18px;
+    background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+  .score b{font-size:30px;font-variant-numeric:tabular-nums}
+  .score span{color:var(--muted);font-size:14px}
+  .score.fail{border-color:rgba(255,90,95,.6)}
+  .score.fail b{color:var(--red)}
+  .stopbar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--bg) 70%, rgba(11,11,16,0))}
+  .stop{width:100%;height:84px;border-radius:22px;border:2px solid var(--red);
+    background:rgba(255,90,95,.12);color:#fff;font-size:30px;font-weight:700;letter-spacing:2px;font-family:inherit}
+  .stop:active,.stop.flash{background:rgba(255,90,95,.35)}
+  .log{display:flex;flex-direction:column;gap:6px}
+  .log div{display:flex;gap:10px;font-size:14px;padding:8px 12px;border-radius:12px;background:var(--card)}
+  .log time{color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px}
+  .log .err{color:#ffb3b5}
+  .row{display:flex;gap:8px;margin:12px 0}
+  .row .icon-btn{flex:1}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:20}
+  .sheet.on{display:flex}
+  .sheet .panel{width:100%;background:#15151c;border-top:1px solid var(--line);border-radius:22px 22px 0 0;
+    padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+  .panel h2{font-size:17px;margin:0 0 14px;font-weight:600}
+  .panel label{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+  .panel select,.panel input[type=range]{width:100%}
+  .panel select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;height:42px;padding:0 10px;font-size:15px}
+  .toggle{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin-top:14px}
+  .start{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;
+    justify-content:center;padding:28px;gap:14px}
+  .start h2{font-size:24px;margin:0;font-weight:600}
+  .start p{color:var(--muted);font-size:15px;line-height:1.5;margin:0}
+  .start ol{color:var(--muted);font-size:15px;line-height:1.6;padding-left:20px;margin:0}
+  .start button{margin-top:10px;height:58px;border-radius:18px;border:1px solid rgba(155,123,255,.7);
+    background:rgba(155,123,255,.18);color:#fff;font-size:18px;font-weight:600;font-family:inherit}
+  @media (min-width:700px){ .grid{grid-template-columns:repeat(3,1fr)} main,header,nav{max-width:900px;margin-left:auto;margin-right:auto;width:100%} }
+</style>
+</head>
+<body>
+
+<div class="start" id="start">
+  <h2>Пульт инструктора</h2>
+  <p>Кнопка на этом телефоне, голосовая команда в наушнике ученика</p>
+  <ol>
+    <li>Подключите наушник ученика к этому телефону по Bluetooth</li>
+    <li>Сделайте громкость на средний уровень</li>
+    <li>Нажмите «Начать занятие» и проверьте кнопку «Прямо»</li>
+  </ol>
+  <button id="startBtn">Начать занятие</button>
+</div>
+
+<header>
+  <h1>Пульт инструктора</h1>
+  <span class="timer" id="timer">00:00</span>
+  <button class="icon-btn" id="setBtn">Настройки</button>
+</header>
+
+<nav id="tabs"></nav>
+<main id="main"></main>
+
+<div class="stopbar"><button class="stop" id="stop">СТОП</button></div>
+
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <h2>Настройки</h2>
+    <label for="voice">Голос</label>
+    <select id="voice"></select>
+    <label for="rate">Скорость речи: <span id="rateV"></span></label>
+    <input type="range" id="rate" min="0.8" max="1.6" step="0.05">
+    <label for="vol">Громкость голоса: <span id="volV"></span></label>
+    <input type="range" id="vol" min="0.3" max="1" step="0.05">
+    <div class="toggle"><span>Короткий сигнал перед командой</span><input type="checkbox" id="beep"></div>
+    <div class="row"><button class="icon-btn" id="closeSet">Готово</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- команды ---------- */
+const TABS = [
+  { id:'drive', title:'Движение', hint:'Нажатие сразу озвучивает команду в наушнике',
+    groups:[
+      { items:[
+        ['left','Налево','Налево',1],
+        ['right','Направо','Направо',1],
+        ['straight','Прямо','Прямо',1],
+        ['uturn','Разворот','Разворот',1],
+      ]},
+      { title:'Заранее, как на экзамене', items:[
+        ['xleft','На перекрёстке налево','На следующем перекрёстке налево'],
+        ['xright','На перекрёстке направо','На следующем перекрёстке направо'],
+        ['laneR','Перестройся вправо','Перестройся в правый ряд'],
+        ['laneL','Перестройся влево','Перестройся в левый ряд'],
+      ]},
+      { title:'Скорость и остановка', items:[
+        ['go','Начинаем движение','Начинаем движение'],
+        ['slow','Сбавь скорость','Сбавь скорость'],
+        ['fwd','Чуть вперёд','Чуть вперёд'],
+        ['back','Назад, медленно','Назад, медленно'],
+        ['curb','Остановка у тротуара','Остановись у тротуара справа'],
+        ['good','Хорошо','Хорошо'],
+      ]},
+    ]},
+  { id:'attn', title:'Внимание', hint:'Подсказки по ошибкам, за которые снимают баллы на экзамене',
+    groups:[
+      { items:[
+        ['ped','Пешеход','Внимание, пешеход',1],
+        ['yield','Уступи дорогу','Уступи дорогу',1],
+        ['mirrors','Зеркала','Проверь зеркала'],
+        ['blinker','Поворотник','Поворотник'],
+        ['blinkerOff','Выключи поворотник','Выключи поворотник'],
+        ['sign','Знак','Смотри на знак'],
+        ['light','Светофор','Смотри на светофор'],
+        ['stopline','Стоп-линия','Стоп-линия'],
+        ['lane','Правее','Правее, займи свою полосу'],
+        ['dist','Дистанция','Увеличь дистанцию'],
+        ['speed','Скорость','Следи за скоростью'],
+        ['belt','Ремень','Пристегни ремень'],
+      ]},
+    ]},
+  { id:'man', title:'Манёвры', hint:'Упражнения бывшего автодрома, которые теперь дают в городе',
+    groups:[
+      { items:[
+        ['park','Параллельная парковка','Выполни параллельную парковку задним ходом'],
+        ['box','Заезд в бокс','Заезжаем в бокс задним ходом'],
+        ['tight','Разворот в ограниченном','Разворот в ограниченном пространстве'],
+        ['hill','Подъём','Остановка и начало движения на подъёме'],
+      ]},
+      { title:'Руль и подсказки', items:[
+        ['wR','Руль вправо до упора','Руль вправо до упора'],
+        ['wL','Руль влево до упора','Руль влево до упора'],
+        ['wS','Руль прямо','Выровняй руль'],
+        ['more','Ещё чуть-чуть','Ещё чуть-чуть'],
+        ['hand','Ручник','Ручник'],
+        ['look','Смотри назад','Смотри назад'],
+      ]},
+    ]},
+  { id:'err', title:'Ошибки', silent:true,
+    hint:'Тихо, ученик не слышит. Пробный подсчёт баллов как на экзамене: 7 и больше — не сдан. Шкала по открытым данным 2025 года, сверить с действующим регламентом',
+    groups:[
+      { title:'7 баллов, сразу не сдан', items:[
+        ['e_yield','Не уступил дорогу','',0,7],
+        ['e_oncoming','Выезд на встречную','',0,7],
+        ['e_red','Запрещающий сигнал или знак','',0,7],
+        ['e_mark','Сплошная разметка','',0,7],
+        ['e_speed','Превышение скорости','',0,7],
+        ['e_pedal','Пришлось вмешаться','',0,7],
+      ]},
+      { title:'4 балла', items:[
+        ['e_belt','Без ремня','',0,4],
+        ['e_noslow','Не снизил скорость','',0,4],
+        ['e_stopline','Заехал за стоп-линию','',0,4],
+        ['e_jam','Выезд на перекрёсток в заторе','',0,4],
+      ]},
+      { title:'3 балла', items:[
+        ['e_noblink','Не включил поворотник','',0,3],
+        ['e_park','Остановка или стоянка с нарушением','',0,3],
+        ['e_maneuver','Ошибка в манёвре','',0,3],
+      ]},
+      { title:'2 балла', items:[
+        ['e_pos','Неверно на проезжей части','',0,2],
+        ['e_mark2','Нарушил разметку','',0,2],
+        ['e_lights','Свет или звуковой сигнал','',0,2],
+        ['e_tooslow','Слишком медленно','',0,2],
+      ]},
+      { title:'1 балл', items:[
+        ['e_blinkt','Поворотник не вовремя','',0,1],
+        ['e_unsure','Неуверенно управляет','',0,1],
+        ['e_sharp','Резкий старт или торможение','',0,1],
+        ['e_stall','Заглох','',0,1],
+        ['e_roll','Откат на подъёме','',0,1],
+        ['e_hand','Не снял ручник','',0,1],
+      ]},
+    ]},
+  { id:'log', title:'Итог' },
+];
+
+const ALL = {};
+TABS.forEach(t => (t.groups||[]).forEach(g => g.items.forEach(([id,label,say,big,pts]) => {
+  ALL[id] = {id,label,say,big,pts,silent:!!t.silent};
+})));
+ALL.stop = {id:'stop',label:'Стоп',say:'Стоп!'};
+
+/* ---------- состояние ---------- */
+const KEY = 'pult-v1';
+let saved = null; try{ saved = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+let S = saved || {
+  rate:1.15, vol:1, beep:true, voice:'', log:[], started:null, tab:'drive'
+};
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+
+/* ---------- звук ---------- */
+let ac = null;
+function beep(){
+  if(!S.beep) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 880; o.type = 'sine';
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.35, ac.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.12);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.13);
+  }catch(e){}
+}
+let voices = [];
+function loadVoices(){
+  voices = speechSynthesis.getVoices().filter(v => /^ru/i.test(v.lang));
+  const sel = document.getElementById('voice');
+  sel.innerHTML = voices.length
+    ? voices.map(v => `<option value="${v.name}">${v.name}</option>`).join('')
+    : '<option value="">Русский голос не найден</option>';
+  if(S.voice && voices.some(v => v.name === S.voice)) sel.value = S.voice;
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+
+let speakSeq = 0;
+function speak(text){
+  const my = ++speakSeq; // звучит только последняя нажатая команда
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ru-RU'; u.rate = S.rate; u.volume = S.vol;
+  const v = voices.find(v => v.name === S.voice) || voices[0];
+  if(v) u.voice = v;
+  if(speechSynthesis.speaking || speechSynthesis.pending){
+    speechSynthesis.cancel();
+    setTimeout(() => { if(my === speakSeq) speechSynthesis.speak(u); }, 60);
+  } else speechSynthesis.speak(u);
+}
+
+/* ---------- действия ---------- */
+function fire(id, el){
+  const c = ALL[id]; if(!c) return;
+  if(navigator.vibrate) navigator.vibrate(c.silent ? [20,40,20] : 25);
+  if(!c.silent){ beep(); speak(c.say); }
+  S.log.push({id, t:Date.now()});
+  save();
+  if(el){ el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 180); }
+  if(S.tab === 'err' || S.tab === 'log') render(); else updateCounts();
+}
+
+/* ---------- отрисовка ---------- */
+const $main = document.getElementById('main');
+const count = id => S.log.filter(x => x.id === id).length;
+const scoreNow = () => S.log.reduce((s,x) => s + (ALL[x.id] && ALL[x.id].pts || 0), 0);
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(t =>
+    `<button class="${t.id===S.tab?'on':''}" data-tab="${t.id}">${t.title}</button>`).join('');
+}
+function cmdBtn([id,label,say,big,pts]){
+  const n = count(id);
+  return `<button class="cmd ${big?'big':''}" data-id="${id}">
+    <span class="n">${n||''}</span><b>${label}</b>
+    ${pts ? `<span class="pts">${pts} ${pts>4?'баллов':pts>1?'балла':'балл'}</span>` : (say && say!==label ? `<small>${say}</small>` : '<small>&nbsp;</small>')}
+  </button>`;
+}
+function render(){
+  renderTabs();
+  const t = TABS.find(x => x.id === S.tab);
+  if(t.id === 'log') return renderLog();
+  let h = `<p class="hint">${t.hint}</p>`;
+  if(t.id === 'err'){
+    const sc = scoreNow();
+    h += `<div class="score ${sc>=7?'fail':''}"><b>${sc}</b><span>${sc>=7?'баллов — экзамен был бы не сдан':'баллов из 7 допустимых до провала'}</span></div>`;
+  }
+  t.groups.forEach(g => {
+    if(g.title) h += `<div class="group-title">${g.title}</div>`;
+    h += `<div class="grid">${g.items.map(cmdBtn).join('')}</div>`;
+  });
+  $main.innerHTML = h;
+}
+function updateCounts(){
+  $main.querySelectorAll('.cmd').forEach(b => {
+    const n = count(b.dataset.id); b.querySelector('.n').textContent = n || '';
+  });
+}
+const hm = t => new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+function renderLog(){
+  const tally = {};
+  S.log.forEach(x => tally[x.id] = (tally[x.id]||0) + 1);
+  const top = Object.entries(tally).filter(([id]) => ALL[id])
+    .sort((a,b) => b[1]-a[1]).slice(0,6);
+  const errs = Object.entries(tally).filter(([id]) => ALL[id] && ALL[id].silent);
+  let h = `<p class="hint">Что подсказывали чаще всего — над этим работать на следующем занятии</p>`;
+  h += `<div class="score ${scoreNow()>=7?'fail':''}"><b>${scoreNow()}</b><span>баллов за ошибки${scoreNow()>=7?', экзамен был бы не сдан':''} · нажатий ${S.log.length}</span></div>`;
+  if(top.length){
+    h += `<div class="group-title">Чаще всего</div><div class="log">` +
+      top.map(([id,n]) => `<div><time>×${n}</time><span class="${ALL[id].silent?'err':''}">${ALL[id].label}</span></div>`).join('') + `</div>`;
+  }
+  if(errs.length){
+    h += `<div class="group-title">Ошибки</div><div class="log">` +
+      errs.map(([id,n]) => `<div><time>×${n}</time><span class="err">${ALL[id].label}, ${ALL[id].pts*n} б.</span></div>`).join('') + `</div>`;
+  }
+  h += `<div class="row"><button class="icon-btn" id="copy">Скопировать итог</button><button class="icon-btn" id="undo">Отменить последнее</button></div>`;
+  h += `<div class="row"><button class="icon-btn" id="reset">Новое занятие</button></div>`;
+  if(S.log.length){
+    h += `<div class="group-title">Хронология</div><div class="log">` +
+      S.log.slice().reverse().map(x => ALL[x.id] ? `<div><time>${hm(x.t)}</time><span class="${ALL[x.id].silent?'err':''}">${ALL[x.id].label}</span></div>` : '').join('') + `</div>`;
+  }
+  $main.innerHTML = h;
+}
+function summaryText(){
+  const tally = {};
+  S.log.forEach(x => tally[x.id] = (tally[x.id]||0) + 1);
+  const d = S.started ? new Date(S.started).toLocaleDateString('ru-RU') : '';
+  const lines = Object.entries(tally).filter(([id]) => ALL[id]).sort((a,b) => b[1]-a[1])
+    .map(([id,n]) => `${ALL[id].label}: ${n}${ALL[id].silent ? ` (ошибка, ${ALL[id].pts*n} б.)` : ''}`);
+  return `Занятие ${d}\nБаллы за ошибки: ${scoreNow()}\n\n${lines.join('\n')}`;
+}
+
+/* ---------- события ---------- */
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]');
+  if(tb){ S.tab = tb.dataset.tab; save(); render(); $main.scrollTop = 0; return; }
+  const cb = e.target.closest('.cmd');
+  if(cb){ fire(cb.dataset.id, cb); return; }
+  if(e.target.id === 'copy'){ const b = e.target; try{ navigator.clipboard.writeText(summaryText()).then(() => b.textContent = 'Скопировано', () => b.textContent = 'Не удалось скопировать'); }catch(err){ b.textContent = 'Не удалось скопировать'; } }
+  if(e.target.id === 'undo'){ S.log.pop(); save(); render(); }
+  if(e.target.id === 'reset'){
+    if(e.target.dataset.sure){ S.log = []; S.started = Date.now(); save(); render(); }
+    else { e.target.dataset.sure = 1; e.target.textContent = 'Нажмите ещё раз — итог сотрётся'; }
+  }
+});
+const stopBtn = document.getElementById('stop');
+stopBtn.addEventListener('click', () => { fire('stop'); stopBtn.classList.add('flash'); setTimeout(() => stopBtn.classList.remove('flash'), 200); });
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  // первый жест пользователя разблокирует звук на iPhone
+  try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){}
+  const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+  loadVoices();
+  if(!S.started) S.started = Date.now();
+  save();
+  document.getElementById('start').style.display = 'none';
+});
+
+const sheet = document.getElementById('sheet');
+document.getElementById('setBtn').onclick = () => { loadVoices(); sheet.classList.add('on'); };
+document.getElementById('closeSet').onclick = () => sheet.classList.remove('on');
+sheet.addEventListener('click', e => { if(e.target === sheet) sheet.classList.remove('on'); });
+const rate = document.getElementById('rate'), vol = document.getElementById('vol'), bp = document.getElementById('beep');
+rate.value = S.rate; vol.value = S.vol; bp.checked = S.beep;
+const showVals = () => { document.getElementById('rateV').textContent = (+S.rate).toFixed(2); document.getElementById('volV').textContent = Math.round(S.vol*100)+'%'; };
+rate.oninput = () => { S.rate = +rate.value; showVals(); save(); };
+rate.onchange = () => speak('Направо');
+vol.oninput = () => { S.vol = +vol.value; showVals(); save(); };
+vol.onchange = () => speak('Прямо');
+bp.onchange = () => { S.beep = bp.checked; save(); };
+document.getElementById('voice').onchange = e => { S.voice = e.target.value; save(); speak('Налево'); };
+showVals();
+
+setInterval(() => {
+  if(!S.started) return;
+  const s = Math.floor((Date.now() - S.started)/1000);
+  document.getElementById('timer').textContent =
+    String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}, 1000);
+
+render();
+loadVoices();
+</script>
+</body>
+</html>
