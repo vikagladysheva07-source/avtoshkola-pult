@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#0b0b10">
 <title>Пульт инструктора</title>
 <meta name="claude:search" content="Пульт инструктора автошколы: крупные кнопки на телефоне озвучивают команды ученику в Bluetooth-наушник. Все главные команды на одном экране: стрелки, пешеход, зеркала, перестроения, вкладки экзаменационных манёвров, тихий подсчёт штрафных баллов и итог занятия. Тёмный мобильный интерфейс с большой кнопкой СТОП.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0b0b10; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.10);
@@ -99,18 +102,103 @@
   .pad .cmd .n{top:6px;right:9px}
   @media (max-width:420px){ nav{gap:4px;padding-left:12px;padding-right:12px} nav button{padding:8px 8px;font-size:13px} }
   @media (max-height:700px){ .pad .cmd b{font-size:14px} .pad .arrows .cmd svg{width:36px;height:36px} .pad .cmd svg{width:22px;height:22px} .pad .cmd small{display:none} body.padmode .stop{height:62px} }
+
+  /* ===== ПРЕМИУМ: приборная панель, тёмное стекло ===== */
+  :root{
+    --bg:#07080b; --ink:#f3f4f7; --muted:#8d93a1;
+    --glass:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.022));
+    --glass-hi:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+    --rim:rgba(255,255,255,.085); --ice:143,184,255; --amber:232,180,90; --red:255,84,92;
+  }
+  html,body{background:var(--bg)}
+  body{font-family:"Manrope",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(120% 55% at 50% -12%, rgba(var(--ice),.13), transparent 60%),
+      radial-gradient(90% 40% at 50% 112%, rgba(var(--red),.07), transparent 65%),
+      var(--bg)}
+  header{padding:14px 16px 10px}
+  header h1{font-size:17px;font-weight:600;letter-spacing:-.1px}
+  .timer{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;padding:7px 12px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--rim)}
+  .icon-btn{background:var(--glass);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);color:var(--ink);font-weight:500}
+  .icon-btn.round{width:38px;padding:0;border-radius:50%;display:grid;place-items:center}
+  .icon-btn.round svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+
+  nav{padding:2px 16px 12px}
+  nav button{border:1px solid transparent;color:var(--muted);font-weight:500;background:transparent}
+  nav button.on{color:var(--ink);background:var(--glass-hi);border-color:rgba(var(--ice),.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 18px rgba(var(--ice),.10)}
+
+  .cmd{background:var(--glass);border:1px solid var(--rim);border-radius:20px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.4),0 10px 24px rgba(0,0,0,.35);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    transition:transform .09s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .cmd b{font-weight:600;letter-spacing:-.1px;color:var(--ink)}
+  .cmd small,.cmd .pts{color:var(--muted)}
+  .cmd .n{color:var(--muted);font-weight:500}
+  .cmd:active,.cmd.flash{transform:scale(.965);background:var(--glass-hi);border-color:rgba(var(--ice),.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 26px rgba(var(--ice),.22)}
+
+  .pad{gap:9px}.pad .r{gap:9px}
+  .pad .cmd{border-radius:18px}
+  .pad .cmd svg{stroke:#dfe6f5;stroke-width:1.9}
+  .pad .r.arrows .cmd{border-color:rgba(var(--ice),.26);
+    background:linear-gradient(180deg,rgba(var(--ice),.10),rgba(255,255,255,.02) 70%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 22px rgba(var(--ice),.06),0 12px 26px rgba(0,0,0,.4)}
+  .pad .r.arrows .cmd svg{stroke:#eaf1ff;stroke-width:1.7;filter:drop-shadow(0 0 8px rgba(var(--ice),.35))}
+  .pad .r.arrows .cmd b{font-weight:600}
+  .pad .r.attn .cmd{border-color:rgba(var(--amber),.24);
+    background:linear-gradient(180deg,rgba(var(--amber),.07),rgba(255,255,255,.02) 70%)}
+  .pad .r.attn .cmd b{font-weight:500}
+  .pad .r.attn .cmd:active,.pad .r.attn .cmd.flash{border-color:rgba(var(--amber),.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 24px rgba(var(--amber),.2)}
+
+  .group-title{font-size:13px;font-weight:500;color:var(--muted)}
+  .hint{color:var(--muted)}
+  .score{background:var(--glass);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .score b{font-weight:600}
+  .score.fail{border-color:rgba(var(--red),.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 22px rgba(var(--red),.12)}
+  .score.fail b{color:#ff8a90}
+  .log div{background:var(--glass);border:1px solid var(--rim)}
+  .log .err{color:#ffb4b8}
+
+  .stopbar{background:linear-gradient(to top,var(--bg) 70%,rgba(7,8,11,0))}
+  body.padmode .stopbar{background:none}
+  .stop{border-radius:22px;border:1px solid rgba(var(--red),.65);color:#fff;font-weight:600;letter-spacing:4px;
+    background:linear-gradient(180deg,rgba(var(--red),.20),rgba(var(--red),.06));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 34px rgba(var(--red),.20),0 14px 30px rgba(0,0,0,.45)}
+  .stop:active,.stop.flash{background:linear-gradient(180deg,rgba(var(--red),.34),rgba(var(--red),.14));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 48px rgba(var(--red),.38)}
+
+  .sheet .panel{background:rgba(18,19,24,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--rim)}
+  .panel select{background:var(--glass);border-color:var(--rim)}
+  input[type=range]{accent-color:#b9cff7}
+
+  .start{background:
+      radial-gradient(90% 50% at 50% 0%, rgba(var(--ice),.16), transparent 60%),
+      radial-gradient(80% 40% at 50% 110%, rgba(var(--red),.07), transparent 65%), var(--bg);
+    align-items:flex-start}
+  .start .wheel{width:64px;height:64px;stroke:#e6edfb;fill:none;stroke-width:2;stroke-linecap:round;
+    filter:drop-shadow(0 0 14px rgba(var(--ice),.35));margin-bottom:6px}
+  .start h2{font-size:30px;font-weight:600;letter-spacing:-.4px}
+  .start ol{padding-left:18px}
+  .start ol li::marker{color:#b9cff7;font-variant-numeric:tabular-nums}
+  .start button{align-self:stretch;border:1px solid rgba(var(--ice),.5);
+    background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));font-weight:600;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 30px rgba(var(--ice),.16)}
   @media (min-width:700px){ .grid{grid-template-columns:repeat(3,1fr)} main,header,nav{max-width:900px;margin-left:auto;margin-right:auto;width:100%} }
 </style>
 </head>
 <body>
 
 <div class="start" id="start">
+  <svg class="wheel" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="6"/><path d="M8 30c8-3 16-4 24-4s16 1 24 4M28 37l-7 19M36 37l7 19"/></svg>
   <h2>Пульт инструктора</h2>
   <p>Кнопка на этом телефоне, голосовая команда в наушнике ученика</p>
   <ol>
     <li>Подключите наушник ученика к этому телефону по Bluetooth</li>
     <li>Сделайте громкость на средний уровень</li>
     <li>Нажмите «Начать занятие» и проверьте кнопку «Прямо»</li>
+    <li>Долгое нажатие на стрелку звучит как «На следующем перекрёстке налево»</li>
   </ol>
   <button id="startBtn">Начать занятие</button>
 </div>
@@ -118,7 +206,7 @@
 <header>
   <h1>Пульт инструктора</h1>
   <span class="timer" id="timer">00:00</span>
-  <button class="icon-btn" id="setBtn">Настройки</button>
+  <button class="icon-btn round" id="setBtn" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </header>
 
 <nav id="tabs"></nav>
@@ -316,7 +404,7 @@ function cmdBtn([id,label,say,big,pts]){
 function padBtn([id,label,say,ic,alt]){
   const n = count(id);
   return `<button class="cmd" data-id="${id}"${alt ? ` data-alt="${alt}"` : ''}>
-    <span class="n">${n||''}</span>${ic ? icon(ic) : ''}<b>${label}</b>${alt ? '<small>долгое нажатие — заранее</small>' : ''}
+    <span class="n">${n||''}</span>${ic ? icon(ic) : ''}<b>${label}</b>${alt ? '<small>долгое нажатие</small>' : ''}
   </button>`;
 }
 function render(){
